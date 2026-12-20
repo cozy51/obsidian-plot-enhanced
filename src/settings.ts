@@ -20,6 +20,8 @@ export interface PlotEnhancedSettings {
   decimateThreshold: number;
   defaultSamples: number;
   confirmConvert: boolean;
+  /** ライブプレビューでクリックしてもソース表示に切り替えない */
+  guardLivePreview: boolean;
 }
 
 export const DEFAULT_SETTINGS: PlotEnhancedSettings = {
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: PlotEnhancedSettings = {
   decimateThreshold: 20000,
   defaultSamples: 600,
   confirmConvert: true,
+  guardLivePreview: true,
 };
 
 export function applyLanguage(s: PlotEnhancedSettings): void {
@@ -89,6 +92,15 @@ export class PlotEnhancedSettingTab extends PluginSettingTab {
         this.plugin.refreshAll();
       });
     });
+    new Setting(containerEl)
+      .setName(t("set.guardLP"))
+      .setDesc(t("set.guardLP.desc"))
+      .addToggle((tg) =>
+        tg.setValue(s.guardLivePreview).onChange(async (v) => {
+          s.guardLivePreview = v;
+          await save();
+        }),
+      );
     new Setting(containerEl).setName(t("set.scrollZoom")).setDesc(t("set.scrollZoom.desc")).addToggle((tg) =>
       tg.setValue(s.scrollZoom).onChange(async (v) => {
         s.scrollZoom = v;
