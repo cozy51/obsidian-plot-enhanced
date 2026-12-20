@@ -66,6 +66,39 @@ const menuItems = await page.evaluate(() => {
 });
 check(menuItems.length >= 6 && menuItems.includes("グラフの編集") === true, `右クリックメニューが表示される (${menuItems.length}項目)`);
 
+// ライブプレビュー対策: グラフ上のマウス操作がエディタ（親要素）に伝わらず、グラフ自体の操作は効く
+await page.evaluate(() => {
+  window.__leaked = [];
+  for (const t of ["mousedown", "click", "pointerdown"]) document.body.addEventListener(t, (e) => {
+    if (e.target.closest?.(".note-block")) window.__leaked.push(t);
+  });
+});
+const box = await page.locator(".note-block").first().locator(".nsewdrag").first().boundingBox();
+const xBefore = await page.evaluate(() => document.querySelectorAll(".note-block")[0].querySelector(".pe-plot")._fullLayout.xaxis.range.slice());
+await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+await page.mouse.down();
+await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.6, { steps: 5 });
+await page.mouse.up();
+await page.waitForTimeout(300);
+const xAfter = await page.evaluate(() => document.querySelectorAll(".note-block")[0].querySelector(".pe-plot")._fullLayout.xaxis.range.slice());
+const leaked = await page.evaluate(() => window.__leaked);
+check(leaked.length === 0, `グラフ上のクリック・ドラッグがエディタへ伝わらない (${leaked.join(",") || "なし"})`);
+check(xAfter[0] > xBefore[0] && xAfter[1] < xBefore[1], `ドラッグで範囲を拡大できる (${xBefore.map((v) => v.toFixed(2))} → ${xAfter.map((v) => v.toFixed(2))})`);
+const handle = await page.locator(".note-block").first().locator(".pe-resize-handle").boundingBox();
+const hBefore = await page.evaluate(() => document.querySelectorAll(".note-block")[0].querySelector(".pe-plot-wrap").getBoundingClientRect().height);
+await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+await page.mouse.down();
+await page.mouse.move(handle.x + handle.width / 2, handle.y + 60, { steps: 4 });
+await page.mouse.up();
+await page.waitForTimeout(400);
+const resized = await page.evaluate(() => ({
+  h: document.querySelectorAll(".note-block")[0].querySelector(".pe-plot-wrap").getBoundingClientRect().height,
+  resizing: document.querySelectorAll(".note-block")[0].classList.contains("is-resizing"),
+}));
+check(resized.h > hBefore + 30 && !resized.resizing, `高さの変更が完了する (${hBefore} → ${resized.h})`);
+await page.evaluate(() => window.__mountAll());
+await page.waitForFunction(() => document.querySelectorAll(".note-block .main-svg").length >= 3, null, { timeout: 30000 });
+
 // 2. スライダー操作で再描画（例外なし）
 await page.evaluate(() => {
   const r = document.querySelectorAll(".note-block")[1].querySelector(".pe-sliders input[type=range]");

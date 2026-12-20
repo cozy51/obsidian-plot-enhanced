@@ -82,6 +82,13 @@ export class PlotView extends MarkdownRenderChild {
     this.sliderEl = root.createDiv({ cls: "pe-sliders" });
     this.buildResizeHandle(root);
 
+    // ライブプレビューでグラフをクリック・ドラッグしても、エディタのカーソルがブロック内に移動して
+    // ソース表示に切り替わらないよう、マウス・タッチ操作をエディタ（CodeMirror）へ伝えない。
+    // ソースを編集するときは、ツールバーの「ソース」・Obsidian の「</>」ボタン・矢印キーでの移動を使う。
+    for (const type of ["mousedown", "click", "pointerdown", "touchstart"] as const) {
+      this.registerDomEvent(root, type, (e) => e.stopPropagation());
+    }
+
     // ダブルクリックで編集画面
     this.registerDomEvent(this.plotWrap, "dblclick", (e) => {
       e.preventDefault();
