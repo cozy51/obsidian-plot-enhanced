@@ -1,0 +1,10 @@
+{
+  "id": "plot-enhanced",
+  "name": "Plot Enhanced",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Graph numeric data and formulas from a GUI (30 2D chart types, Excel-like data grid, MathLive formula input). Settings are stored as YAML in a code block.",
+  "author": "cozy51",
+  "authorUrl": "https://github.com/cozy51",
+  "isDesktopOnly": false
+}
