@@ -20,7 +20,11 @@ import { TypePickerModal } from "./TypePicker";
 import { copyImage, copyText, dataAsDelimited, exportToVault, type ExportContext, type ExportFormat } from "./exporter";
 import type { EditorTab } from "./EditorModal";
 
+/** エディタ（CodeMirror）へ伝えないマウス・タッチ操作。mouseup/pointerup は高さ変更のドラッグ終了検出に使うため止めない */
+const GUARDED_EVENTS = ["mousedown", "click", "pointerdown", "touchstart"] as const;
+
 export class PlotView extends MarkdownRenderChild {
+  private embedGuarded = false;
   private parsed: ParseResult | null = null;
   private parseError: string | null = null;
   private table: ParsedTable | null = null;
@@ -85,9 +89,12 @@ export class PlotView extends MarkdownRenderChild {
     // ライブプレビューでグラフをクリック・ドラッグしても、エディタのカーソルがブロック内に移動して
     // ソース表示に切り替わらないよう、マウス・タッチ操作をエディタ（CodeMirror）へ伝えない。
     // ソースを編集するときは、ツールバーの「ソース」・Obsidian の「</>」ボタン・矢印キーでの移動を使う。
-    for (const type of ["mousedown", "click", "pointerdown", "touchstart"] as const) {
+    for (const type of GUARDED_EVENTS) {
       this.registerDomEvent(root, type, (e) => e.stopPropagation());
     }
+    // ライブプレビューではブロックが Obsidian の枠（.cm-embed-block）に入っており、グラフの右側などの
+    // 枠の余白をクリックしてもソース表示に切り替わるため、DOMに挿入された後で枠にも同じ対策をする。
+    window.requestAnimationFrame(() => this.guardEmbedBlock());
 
     // ダブルクリックで編集画面
     this.registerDomEvent(this.plotWrap, "dblclick", (e) => {
@@ -103,6 +110,7 @@ export class PlotView extends MarkdownRenderChild {
     // 表示されたときに初めて描画（多数のグラフがあるノートでの負荷軽減）
     this.io = new IntersectionObserver((entries) => {
       if (entries.some((en) => en.isIntersecting)) {
+        this.guardEmbedBlock();
         this.visible = true;
         this.scheduleRender();
       }
@@ -359,6 +367,23 @@ export class PlotView extends MarkdownRenderChild {
       e.stopPropagation();
       this.toggleToolbar();
     };
+  }
+
+  /**
+   * ライブプレビューの枠（.cm-embed-block）の余白でのクリックをエディタへ伝えない。
+   * 枠右上の「</>」ボタン（.edit-block-button）はソース編集の入口なので対象外にする。
+   */
+  private guardEmbedBlock(): void {
+    if (this.embedGuarded || this.disposed) return;
+    const embed = this.containerEl.closest<HTMLElement>(".cm-embed-block");
+    if (!embed) return;
+    this.embedGuarded = true;
+    for (const type of GUARDED_EVENTS) {
+      this.registerDomEvent(embed, type, (e) => {
+        if ((e.target as HTMLElement | null)?.closest?.(".edit-block-button")) return;
+        e.stopPropagation();
+      });
+    }
   }
 
   private contextMenu(e: MouseEvent): void {

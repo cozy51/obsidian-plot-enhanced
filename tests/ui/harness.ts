@@ -71,11 +71,16 @@ const plugin = {
 
 const views: PlotView[] = [];
 function mountAll(): void {
-  document.querySelectorAll(".note-block").forEach((e) => e.remove());
+  document.querySelectorAll(".pe-test-embed").forEach((e) => e.remove());
   for (const v of views.splice(0)) v.unload();
   const text = app.vault.files.get("note.md")!;
   for (const b of findCodeBlocks(text, ["plot-enhanced"])) {
-    const el = document.body.createDiv({ cls: "note-block" });
+    // ライブプレビューの構造を再現: 枠（.cm-embed-block）の中にブロックと「</>」ボタンがある
+    const embed = document.body.createDiv({ cls: "cm-preview-code-block cm-embed-block markdown-rendered pe-test-embed" });
+    embed.style.cssText = "position:relative;padding:4px 80px 4px 4px;";
+    const el = embed.createDiv({ cls: "note-block" });
+    const edit = embed.createDiv({ cls: "edit-block-button" });
+    edit.style.cssText = "position:absolute;right:4px;top:4px;width:24px;height:24px;";
     const ctx = {
       sourcePath: "note.md",
       getSectionInfo: () => ({ lineStart: b.start, lineEnd: b.end, text }),
