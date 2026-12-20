@@ -83,4 +83,15 @@ describe("ライブプレビューのクリックでソース表示に切り替�
     const tr = s.update({ changes: { from: pos(s, 6), to: pos(s, 6, 10), insert: "type: bar" }, selection: { anchor: pos(s, 6, 3) } });
     expect(tr.state.doc.line(6).text).toBe("type: bar");
   });
+  it("引用内の閉じていないブロックの後ろの本文はクリックできる", () => {
+    const s = EditorState.create({
+      doc: "Before\n\n> ```plot-enhanced\n> type: line\n\nOrdinary paragraph",
+      selection: { anchor: 0 },
+      extensions: livePreviewGuard({ langs: () => ["plot-enhanced"], isLivePreview: () => true }),
+    });
+    const inBlock = s.update({ selection: { anchor: pos(s, 4, 2) }, userEvent: "select.pointer" });
+    expect(inBlock.state.selection.main.head).toBe(0);
+    const after = s.update({ selection: { anchor: pos(s, 6, 3) }, userEvent: "select.pointer" });
+    expect(after.state.selection.main.head).toBe(pos(s, 6, 3));
+  });
 });

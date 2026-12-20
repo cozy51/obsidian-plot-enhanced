@@ -75,3 +75,22 @@ describe("同一内容の複数ブロックを誤更新しない", () => {
     expect(makeCodeBlock("plot-enhanced", "title: '```'")).toMatch(/^````plot-enhanced/);
   });
 });
+
+describe("引用・コールアウト内の閉じていないブロック", () => {
+  const text = "Before\n\n> ```plot-enhanced\n> type: line\n\nOrdinary paragraph\n\n```plot-enhanced\ntype: bar\n```";
+  it("引用が終わる行でブロックが終わる", () => {
+    const b = findCodeBlocks(text, ["plot-enhanced"]);
+    expect(b.map((x) => [x.start, x.end, x.closed])).toEqual([
+      [2, 3, false],
+      [7, 9, true],
+    ]);
+    expect(b[0].content).toBe("type: line");
+  });
+  it("書き戻しで後ろの本文を消さない", () => {
+    const loc = findCodeBlocks(text, ["plot-enhanced"])[0];
+    const out = replaceBlockContent(text, loc, "type: scatter\n");
+    expect(out).toContain("Ordinary paragraph");
+    expect(out).toContain("> type: scatter");
+    expect(out).toContain("type: bar");
+  });
+});
