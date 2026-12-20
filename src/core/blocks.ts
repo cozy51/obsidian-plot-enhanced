@@ -32,9 +32,16 @@ export function findCodeBlocks(text: string, langs?: string[]): BlockLocation[] 
     const [, prefix, fence, lang] = m;
     let j = i + 1;
     let closed = false;
+    let end = lines.length - 1;
     const body: string[] = [];
+    const depth = quoteDepth(prefix);
     for (; j < lines.length; j++) {
       const raw = lines[j].replace(/\r$/, "");
+      // 引用・コールアウト内のブロックは、引用が終わった行（> が足りない行）で終わる（閉じフェンスがない場合）
+      if (depth > 0 && quoteDepth(raw) < depth) {
+        end = j - 1;
+        break;
+      }
       const stripped = stripPrefix(raw, prefix);
       const fm = /^\s*(`{3,}|~{3,})\s*$/.exec(stripped);
       if (fm && fm[1][0] === fence[0] && fm[1].length >= fence.length) {
@@ -43,11 +50,18 @@ export function findCodeBlocks(text: string, langs?: string[]): BlockLocation[] 
       }
       body.push(stripped);
     }
-    const loc: BlockLocation = { start: i, end: closed ? j : lines.length - 1, lang: lang.toLowerCase(), content: body.join("\n"), fence, prefix, closed };
+    if (closed) end = j;
+    const loc: BlockLocation = { start: i, end, lang: lang.toLowerCase(), content: body.join("\n"), fence, prefix, closed };
     if (!langs || langs.includes(loc.lang)) out.push(loc);
-    i = closed ? j : lines.length;
+    i = end;
   }
   return out;
+}
+
+/** 行頭の引用記号（>）の数 */
+function quoteDepth(line: string): number {
+  const m = /^(\s*>)*/.exec(line);
+  return m ? (m[0].match(/>/g) ?? []).length : 0;
 }
 
 function stripPrefix(line: string, prefix: string): string {
