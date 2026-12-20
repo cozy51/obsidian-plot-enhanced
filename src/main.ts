@@ -1,7 +1,7 @@
 /**
  * Plot Enhanced — Obsidian で数値データや数式を GUI でグラフ化するプラグイン。
  */
-import { Editor, MarkdownView, Menu, Notice, Plugin, type MarkdownPostProcessorContext } from "obsidian";
+import { Editor, MarkdownView, Menu, Notice, Plugin, editorLivePreviewField, type MarkdownPostProcessorContext } from "obsidian";
 import { PlotView } from "./ui/PlotView";
 import { EditorModal, type EditorOptions } from "./ui/EditorModal";
 import { TypePickerModal } from "./ui/TypePicker";
@@ -14,11 +14,18 @@ import { parseMarkdownTables } from "./core/table";
 import type { ChartType, PlotSpec, SeriesSpec } from "./core/types";
 import { writeBlock, PLOT_LANGS, type BlockRef } from "./ui/sync";
 import { t } from "./i18n";
+import { livePreviewGuard } from "./ui/livePreviewGuard";
 
 export default class PlotEnhancedPlugin extends Plugin {
   settings: PlotEnhancedSettings = { ...DEFAULT_SETTINGS };
   /** 表示中のグラフ（テーマ変更時の再描画用） */
   readonly views = new Set<PlotView>();
+  /** 本プラグインが処理しているコードブロックの言語名 */
+  private readonly langs = new Set<string>();
+  /** 直前のマウス操作がブロック右上の「</>」ボタンだった時刻 */
+  private editButtonPressedAt = 0;
+  /** 直前のマウス・タッチ押下の時刻 */
+  private pointerPressedAt = 0;
 
   async onload(): Promise<void> {
     await this.loadSettings();
@@ -27,9 +34,31 @@ export default class PlotEnhancedPlugin extends Plugin {
     this.addSettingTab(new PlotEnhancedSettingTab(this.app, this));
 
     this.registerMarkdownCodeBlockProcessor(CODE_BLOCK_LANG, (src, el, ctx) => this.process(src, el, ctx, CODE_BLOCK_LANG));
+    this.langs.add(CODE_BLOCK_LANG);
     // 既存プラグインの形式（他プラグインと競合しないよう既定は無効）
     if (this.settings.compatPlotly) this.tryRegister("plotly");
     if (this.settings.compatFunctionPlot) this.tryRegister("functionplot");
+
+    // ライブプレビューでクリックしてもソース表示に切り替えない
+    for (const type of ["mousedown", "touchstart"] as const) {
+      this.registerDomEvent(
+        document,
+        type,
+        (e) => {
+          this.pointerPressedAt = Date.now();
+          if ((e.target as HTMLElement | null)?.closest?.(".edit-block-button")) this.editButtonPressedAt = Date.now();
+        },
+        { capture: true },
+      );
+    }
+    this.registerEditorExtension(
+      livePreviewGuard({
+        langs: () => (this.settings.guardLivePreview ? [...this.langs] : []),
+        isLivePreview: (state) => state.field(editorLivePreviewField, false) ?? false,
+        pointerAllowed: () => Date.now() - this.editButtonPressedAt < 1500,
+        recentPointer: () => Date.now() - this.pointerPressedAt < 600,
+      }),
+    );
 
     this.addCommand({ id: "insert-graph", name: t("cmd.insert"), editorCallback: (editor, view) => this.insertGraph(editor, view) });
     this.addCommand({
@@ -100,6 +129,7 @@ export default class PlotEnhancedPlugin extends Plugin {
   private tryRegister(lang: string): void {
     try {
       this.registerMarkdownCodeBlockProcessor(lang, (src, el, ctx) => this.process(src, el, ctx, lang));
+      this.langs.add(lang);
     } catch (e) {
       console.warn(`[Plot Enhanced] ${lang} ブロックは他のプラグインが処理しています`, e);
     }
