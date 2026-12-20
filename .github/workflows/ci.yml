@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 型チェック
+        run: npm run typecheck
+      - name: 単体テスト
+        run: npm test
+      - name: ビルド
+        run: npm run build
+      - name: サンプルが最新か確認
+        run: |
+          npm run samples
+          git diff --exit-code -- samples/
+      - name: Playwright（Chromium）を準備
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 描画テスト（全30種類 × ライト/ダーク）
+        run: npm run test:render
+      - name: UIスモークテスト（PlotView・編集画面の操作と書き戻し）
+        run: npm run test:ui
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plot-enhanced
+          path: |
+            main.js
+            manifest.json
+            styles.css
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-screenshots
+          path: |
+            tests/render/out/*.png
+            tests/ui/out/*.png
+          if-no-files-found: ignore

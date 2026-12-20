@@ -1,0 +1,46 @@
+{
+  "name": "obsidian-plot-enhanced",
+  "version": "1.0.0",
+  "description": "GUIで数値データや数式を2Dグラフ化するObsidianプラグイン (Plotly.js / math.js / MathLive)",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:render": "node tests/render/render-check.mjs",
+    "samples": "node scripts/gen-samples.mjs",
+    "licenses": "node scripts/bundled-licenses.mjs",
+    "version": "node version-bump.mjs && git add manifest.json versions.json",
+    "test:ui": "node tests/ui/ui-check.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "plot",
+    "chart",
+    "graph",
+    "plotly",
+    "mathjs"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "mathjs": "^15.3.0",
+    "mathlive": "^0.111.4",
+    "plotly.js": "^4.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.13",
+    "@types/node": "^26.6.12",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "tslib": "^2.9.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

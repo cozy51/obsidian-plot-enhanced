@@ -1,0 +1,868 @@
+/* Plot Enhanced — Obsidian のCSS変数を使い、ライト/ダーク/Minimal等のテーマに追従する。
+   すべてのクラスは pe- 接頭辞を持ち、他のプラグインやテーマへの影響を避ける。 */
+
+.pe-root {
+  --pe-c1: var(--color-cyan, #007c83);
+  --pe-c2: var(--color-orange, #e67e22);
+  --pe-c3: var(--color-blue, #2e86de);
+  position: relative;
+  margin: 0.25em 0 0.75em;
+}
+
+/* ---------- ツールバー ---------- */
+.pe-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  margin-bottom: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-secondary);
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity 120ms ease, max-height 120ms ease;
+  pointer-events: none;
+}
+.pe-root:hover > .pe-toolbar,
+.pe-root:focus-within > .pe-toolbar,
+.pe-root.pe-toolbar-always > .pe-toolbar {
+  opacity: 1;
+  max-height: 80px;
+  pointer-events: auto;
+}
+.pe-root.pe-toolbar-never > .pe-toolbar,
+.pe-root.pe-toolbar-hidden > .pe-toolbar {
+  display: none;
+}
+.pe-tb-btn,
+.pe-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  color: var(--icon-color, var(--text-muted));
+  cursor: pointer;
+  border-radius: var(--radius-s, 4px);
+}
+.pe-tb-btn:hover,
+.pe-icon-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--icon-color-hover, var(--text-normal));
+}
+.pe-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pe-tb-btn svg,
+.pe-icon-btn svg {
+  width: var(--icon-s, 16px);
+  height: var(--icon-s, 16px);
+}
+.pe-tb-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--background-modifier-border);
+}
+.pe-toolbar-show {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  padding: 2px 4px;
+  height: auto;
+  background: var(--background-secondary);
+  box-shadow: none;
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+  opacity: 0;
+}
+.pe-root.pe-toolbar-hidden:not(.pe-toolbar-never):hover > .pe-toolbar-show {
+  display: inline-flex;
+  opacity: 0.8;
+}
+
+/* ---------- グラフ領域 ---------- */
+.pe-plot-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 120px;
+  max-width: 100%;
+}
+.pe-plot {
+  width: 100%;
+  height: 100%;
+}
+.pe-root.pe-fullscreen {
+  background: var(--background-primary);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.pe-root.pe-fullscreen > .pe-plot-wrap {
+  flex: 1;
+  height: auto !important;
+  aspect-ratio: auto !important;
+}
+.pe-root.pe-fullscreen > .pe-toolbar {
+  opacity: 1;
+  max-height: 80px;
+  pointer-events: auto;
+}
+.pe-resize-handle {
+  height: 8px;
+  cursor: ns-resize;
+  border-radius: 4px;
+  margin-top: 2px;
+  opacity: 0;
+  background: var(--background-modifier-border);
+  transition: opacity 120ms ease;
+  touch-action: none;
+}
+.pe-root:hover > .pe-resize-handle,
+.pe-root.is-resizing > .pe-resize-handle {
+  opacity: 0.7;
+}
+.pe-root.pe-toolbar-never > .pe-resize-handle {
+  display: none;
+}
+.pe-root.is-resizing {
+  user-select: none;
+}
+
+/* Plotly のツールチップ・モードバーをテーマに合わせる */
+.pe-root .modebar,
+.pe-editor-preview .modebar {
+  background: transparent !important;
+}
+.pe-root .modebar-btn path,
+.pe-editor-preview .modebar-btn path {
+  fill: var(--text-faint) !important;
+}
+.pe-root .modebar-btn:hover path,
+.pe-editor-preview .modebar-btn:hover path {
+  fill: var(--text-normal) !important;
+}
+
+/* ---------- メッセージ ---------- */
+.pe-messages:empty {
+  display: none;
+}
+.pe-warning,
+.pe-error {
+  font-size: var(--font-ui-smaller);
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-s, 4px);
+  border-left: 3px solid var(--text-warning, #e0a800);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+.pe-error {
+  border-left-color: var(--text-error, #e03131);
+  color: var(--text-error, #e03131);
+}
+
+/* ---------- スライダー ---------- */
+.pe-sliders:empty {
+  display: none;
+}
+.pe-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 4px 8px;
+  font-size: var(--font-ui-small);
+}
+.pe-slider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 200px;
+  flex: 1;
+}
+.pe-slider input[type="range"] {
+  flex: 1;
+}
+.pe-slider-name {
+  font-family: var(--font-monospace);
+  color: var(--text-accent);
+}
+.pe-slider-value {
+  min-width: 4em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- 種類選択 ---------- */
+.pe-type-modal {
+  width: min(860px, 95vw);
+}
+.pe-type-cat {
+  font-weight: var(--font-semibold, 600);
+  margin: 10px 0 4px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.pe-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+.pe-type-card {
+  --pe-c1: var(--color-cyan, #007c83);
+  --pe-c2: var(--color-orange, #e67e22);
+  --pe-c3: var(--color-blue, #2e86de);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 6px);
+  background: var(--background-primary);
+  box-shadow: none;
+  color: var(--text-normal);
+  cursor: pointer;
+}
+.pe-type-card:hover {
+  border-color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+}
+.pe-type-card.is-active {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+}
+.pe-type-label {
+  font-size: var(--font-ui-smaller);
+  text-align: center;
+  line-height: 1.2;
+  white-space: normal;
+}
+.pe-chart-icon {
+  width: 64px;
+  height: 36px;
+}
+
+/* ---------- 編集画面 ---------- */
+.pe-editor-modal {
+  --pe-c1: var(--color-cyan, #007c83);
+  --pe-c2: var(--color-orange, #e67e22);
+  --pe-c3: var(--color-blue, #2e86de);
+  width: min(1400px, 96vw);
+  height: min(900px, 92vh);
+  max-width: 96vw;
+  max-height: 92vh;
+}
+.pe-editor-modal .modal-content {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pe-editor-modal .modal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+}
+.pe-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.pe-editor {
+  display: grid;
+  grid-template-columns: auto minmax(340px, 480px) 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+.pe-editor-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+.pe-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start;
+  padding: 6px 10px;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  color: var(--text-muted);
+  border-radius: var(--radius-s, 4px);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pe-nav-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.pe-nav-btn.is-active {
+  background: var(--background-modifier-active-hover, var(--background-modifier-hover));
+  color: var(--text-accent);
+  font-weight: var(--font-semibold, 600);
+}
+.pe-nav-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pe-editor-main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pe-editor-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.pe-editor-preview {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 6px);
+  padding: 6px;
+  background: var(--background-primary);
+}
+.pe-editor-plot {
+  flex: 1;
+  min-height: 240px;
+  position: relative;
+}
+.pe-editor-info {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  max-height: 120px;
+  overflow-y: auto;
+}
+.pe-panel-desc {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  margin: 4px 0 8px;
+  line-height: 1.5;
+}
+
+/* セクション */
+.pe-section {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 6px);
+  margin-bottom: 8px;
+}
+.pe-section-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  cursor: pointer;
+  font-weight: var(--font-semibold, 600);
+  font-size: var(--font-ui-small);
+  user-select: none;
+}
+.pe-section-chevron svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 120ms ease;
+}
+.pe-section.is-collapsed .pe-section-chevron svg {
+  transform: rotate(-90deg);
+}
+.pe-section.is-collapsed > .pe-section-body {
+  display: none;
+}
+.pe-section-body {
+  padding: 4px 8px 8px;
+}
+
+/* フィールド */
+.pe-field {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.pe-field-label {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.pe-field-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.pe-field-control > input[type="text"],
+.pe-field-control > select {
+  flex: 1;
+  min-width: 0;
+}
+.pe-num {
+  width: 6.5em;
+  font-variant-numeric: tabular-nums;
+}
+.pe-field-control > .pe-num {
+  flex: 0 1 auto;
+}
+input.is-invalid {
+  border-color: var(--text-error, #e03131) !important;
+}
+.pe-color {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pe-color input[type="color"] {
+  width: 32px;
+  height: 26px;
+  padding: 0 2px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  background: none;
+}
+.pe-color-text {
+  width: 7em;
+  font-family: var(--font-monospace);
+}
+.pe-range-value {
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+}
+.pe-margin-label {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+}
+.pe-margin-label + .pe-num {
+  width: 4em;
+}
+.pe-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.pe-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-ui-small);
+}
+.pe-text-btn-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.pe-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0;
+  font-size: var(--font-ui-small);
+}
+.pe-trend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: var(--font-ui-small);
+}
+.pe-trend-row input[type="text"]:not(.pe-num):not(.pe-color-text) {
+  flex: 1;
+  min-width: 6em;
+}
+.pe-info-line {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  user-select: text;
+}
+
+/* 系列リスト */
+.pe-series-item,
+.pe-formula-item {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 6px);
+  margin-bottom: 6px;
+  background: var(--background-primary);
+}
+.pe-series-item.is-dragging {
+  opacity: 0.4;
+}
+.pe-series-item.is-dragover {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 -2px 0 var(--interactive-accent);
+}
+.pe-series-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  cursor: pointer;
+  flex-wrap: wrap;
+}
+.pe-drag-handle {
+  cursor: grab;
+  color: var(--text-faint);
+  display: inline-flex;
+}
+.pe-drag-handle svg {
+  width: 14px;
+  height: 14px;
+}
+.pe-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--background-modifier-border);
+  flex-shrink: 0;
+}
+.pe-series-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--font-medium, 500);
+}
+.pe-series-type {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+}
+.pe-series-body {
+  display: none;
+  padding: 4px 10px 8px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.pe-series-item.is-open > .pe-series-body {
+  display: block;
+}
+.pe-formula-body {
+  padding: 4px 10px 8px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.pe-formula-name {
+  flex: 1;
+  min-width: 6em;
+}
+.pe-formula-opts .pe-field {
+  grid-template-columns: 130px 1fr;
+}
+.pe-piece {
+  border-left: 2px solid var(--background-modifier-border);
+  padding-left: 8px;
+  margin: 6px 0;
+}
+.pe-piece-domain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-ui-small);
+  margin-top: 4px;
+}
+.pe-piece-when {
+  flex: 1;
+  min-width: 8em;
+}
+
+/* 数式入力 */
+.pe-math-input {
+  width: 100%;
+}
+.pe-math-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.pe-math-text {
+  flex: 1;
+  font-family: var(--font-monospace);
+}
+.pe-math-input.has-error .pe-math-text {
+  border-color: var(--text-error, #e03131);
+}
+.pe-math-msg {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-error, #e03131);
+}
+.pe-math-msg:empty {
+  display: none;
+}
+.pe-math-visual:not(.is-open) {
+  display: none;
+}
+.pe-math-visual {
+  margin-top: 4px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.pe-mathfield {
+  display: block;
+  width: 100%;
+  font-size: 1.3em;
+  padding: 4px 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  --caret-color: var(--text-accent);
+  --selection-background-color: var(--text-selection);
+  --contains-highlight-background-color: var(--background-modifier-hover);
+}
+.pe-math-hint {
+  margin-top: 2px;
+}
+
+/* 変数表 */
+.pe-var-table {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0;
+}
+.pe-var-row {
+  display: grid;
+  grid-template-columns: 4.5em repeat(4, minmax(3.5em, 1fr)) 3.5em 28px;
+  gap: 4px;
+  align-items: center;
+  font-size: var(--font-ui-smaller);
+}
+.pe-var-row.is-header {
+  color: var(--text-muted);
+}
+.pe-var-row input[type="text"] {
+  width: 100%;
+  min-width: 0;
+}
+.pe-var-name {
+  font-family: var(--font-monospace);
+}
+
+/* パレット */
+.pe-palette-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+.pe-palette-swatches input[type="color"] {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+/* ソース */
+.pe-source {
+  width: 100%;
+  min-height: 420px;
+  height: calc(100% - 120px);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  tab-size: 2;
+  white-space: pre;
+  resize: vertical;
+}
+.pe-source-error {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-error, #e03131);
+  white-space: pre-wrap;
+}
+.pe-source-error.is-warning {
+  color: var(--text-warning, #e0a800);
+}
+
+/* ---------- 表形式入力 ---------- */
+.pe-grid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  margin: 4px 0;
+}
+.pe-grid {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  outline: none;
+  background: var(--background-primary);
+}
+.pe-grid:focus {
+  border-color: var(--interactive-accent);
+}
+.pe-grid-table {
+  border-collapse: collapse;
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  margin: 0;
+}
+.pe-grid-table th,
+.pe-grid-table td {
+  border: 1px solid var(--background-modifier-border);
+  padding: 2px 6px;
+  min-width: 72px;
+  height: 24px;
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pe-grid-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--background-secondary);
+  font-weight: var(--font-semibold, 600);
+  text-align: center;
+  cursor: pointer;
+}
+.pe-grid-table th.pe-grid-rowhead,
+.pe-grid-table th.pe-grid-corner {
+  position: sticky;
+  left: 0;
+  min-width: 36px;
+  width: 36px;
+  background: var(--background-secondary);
+  color: var(--text-faint);
+  font-weight: normal;
+  text-align: center;
+  cursor: pointer;
+  z-index: 1;
+}
+.pe-grid-table thead th.pe-grid-corner {
+  z-index: 2;
+}
+.pe-grid-colhint {
+  display: block;
+  font-size: 0.8em;
+  font-weight: normal;
+  color: var(--text-faint);
+}
+.pe-grid-table td.is-number {
+  text-align: right;
+}
+.pe-grid-table td.is-selected {
+  background: var(--text-selection, rgba(0, 122, 255, 0.15));
+}
+.pe-grid-table td.is-active {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+.pe-grid-table th.is-selected {
+  color: var(--text-accent);
+}
+.pe-grid-table.is-readonly td {
+  cursor: default;
+}
+.pe-grid-editor {
+  width: 100%;
+  min-width: 60px;
+  height: 22px;
+  padding: 0 2px;
+  border: none !important;
+  box-shadow: none !important;
+  background: var(--background-primary) !important;
+  font: inherit;
+}
+.pe-grid-more {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+  padding: 4px;
+}
+.pe-file-preview {
+  max-height: 360px;
+  overflow: auto;
+  margin-top: 6px;
+}
+
+/* ---------- モバイル・狭い画面 ---------- */
+@media (max-width: 900px) {
+  .pe-editor {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(220px, 40%) 1fr;
+    overflow-y: auto;
+  }
+  .pe-editor-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .pe-editor-preview {
+    order: -1;
+    grid-row: 2;
+  }
+  .pe-editor-main {
+    grid-row: 3;
+  }
+  .pe-nav-label {
+    display: none;
+  }
+  .pe-field {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+.is-mobile .pe-root > .pe-toolbar {
+  opacity: 1;
+  max-height: 80px;
+  pointer-events: auto;
+}
+.is-mobile .pe-root > .pe-resize-handle {
+  opacity: 0.5;
+}
+
+/* 印刷・PDF出力ではツールバー等を隠す */
+@media print {
+  .pe-toolbar,
+  .pe-resize-handle,
+  .pe-sliders,
+  .pe-toolbar-show {
+    display: none !important;
+  }
+}
+
+/* 補助的な構造クラス */
+.pe-data-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.pe-series-list,
+.pe-formula-list {
+  margin: 6px 0;
+}
+.pe-type-grid-wrap {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.pe-grid-colname {
+  display: block;
+}
+.pe-piece-expr {
+  margin-top: 2px;
+}
