@@ -70,7 +70,7 @@ check(menuItems.length >= 6 && menuItems.includes("グラフの編集") === true
 await page.evaluate(() => {
   window.__leaked = [];
   for (const t of ["mousedown", "click", "pointerdown"]) document.body.addEventListener(t, (e) => {
-    if (e.target.closest?.(".note-block")) window.__leaked.push(t);
+    if (e.target.closest?.(".cm-embed-block")) window.__leaked.push(`${t}@${e.target.className}`);
   });
 });
 const box = await page.locator(".note-block").first().locator(".nsewdrag").first().boundingBox();
@@ -84,6 +84,18 @@ const xAfter = await page.evaluate(() => document.querySelectorAll(".note-block"
 const leaked = await page.evaluate(() => window.__leaked);
 check(leaked.length === 0, `グラフ上のクリック・ドラッグがエディタへ伝わらない (${leaked.join(",") || "なし"})`);
 check(xAfter[0] > xBefore[0] && xAfter[1] < xBefore[1], `ドラッグで範囲を拡大できる (${xBefore.map((v) => v.toFixed(2))} → ${xAfter.map((v) => v.toFixed(2))})`);
+// グラフの右側（Obsidian の枠の余白）をクリックしてもエディタへ伝わらない
+const embedBox = await page.locator(".cm-embed-block").first().boundingBox();
+await page.evaluate(() => (window.__leaked = []));
+await page.mouse.click(embedBox.x + embedBox.width - 40, embedBox.y + embedBox.height / 2);
+const leakedRight = await page.evaluate(() => window.__leaked);
+check(leakedRight.length === 0, `グラフの右側（枠の余白）のクリックがエディタへ伝わらない (${leakedRight.join(",") || "なし"})`);
+// 「</>」ボタンのクリックはエディタへ伝わる（ソース編集の入口として残す）
+await page.locator(".edit-block-button").first().click();
+const leakedEdit = await page.evaluate(() => window.__leaked);
+check(leakedEdit.some((x) => x.startsWith("click@edit-block-button")), `「</>」ボタンのクリックは通常どおり伝わる (${leakedEdit.join(",")})`);
+await page.evaluate(() => (window.__leaked = []));
+
 const handle = await page.locator(".note-block").first().locator(".pe-resize-handle").boundingBox();
 const hBefore = await page.evaluate(() => document.querySelectorAll(".note-block")[0].querySelector(".pe-plot-wrap").getBoundingClientRect().height);
 await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
