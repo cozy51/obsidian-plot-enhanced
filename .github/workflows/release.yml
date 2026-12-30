@@ -1,27 +1,57 @@
 name: Release
 
+# manifest.json の version が未公開なら、同名のタグと Release を作って公開する。
+# BRAT は公開済みの Release だけを参照するため、下書きにはしない。
 on:
   push:
-    tags: ["*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: 未公開のバージョンか確認
+        id: check
+        run: |
+          version="$(jq -er .version manifest.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # 一覧の取得に失敗したときは「未公開」とみなさず、ここで止める
+          tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .tag_name')"
+          if grep -Fxq -- "$version" <<< "$tags"; then
+            echo "$version は公開済みのため、何もしません。"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.check.outputs.needed == 'true'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - name: GitHub Release を作成
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: テストとビルド
+        if: steps.check.outputs.needed == 'true'
         run: |
-          gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --draft \
+          npm ci
+          npm test
+          npm run build
+      - name: GitHub Release を公開
+        if: steps.check.outputs.needed == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          flags=()
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$VERSION" --title "$VERSION" --target "$GITHUB_SHA" \
+            --generate-notes "${flags[@]}" \
             main.js manifest.json styles.css
