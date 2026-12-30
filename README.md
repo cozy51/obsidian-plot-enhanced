@@ -37,6 +37,17 @@ Excel のグラフ作成と Mathcad の数式グラフを合わせたような�
 
 ## インストール
 
+### BRAT でインストール（自動更新）
+
+1. コミュニティプラグインの [BRAT](https://github.com/TfTHacker/obsidian42-brat) をインストールして有効にします。
+2. コマンドパレットで「BRAT: Plugins: Add a beta plugin for testing」を実行します。
+3. `cozy51/obsidian-plot-enhanced` を入力し、バージョンは「Latest」を選んで追加します。
+4. 「設定 → コミュニティプラグイン」で **Plot Enhanced** を有効にします。
+
+更新するときは「BRAT: Plugins: Check for updates to all beta plugins and UPDATE」を実行します。
+BRAT の設定で起動時の自動更新を有効にすると、Obsidian の起動時に更新されます。
+手動でインストール済みの場合も、同じ手順で BRAT の管理に移せます。
+
 ### 手動インストール
 
 1. [Releases](../../releases) から `main.js`、`manifest.json`、`styles.css` をダウンロードします。
@@ -520,7 +531,17 @@ npm ci
 - 大量データの処理時間、アンロード時の Plotly のリソース解放
 
 GitHub Actions（`.github/workflows/ci.yml`）で型チェック・単体テスト・ビルド・描画テスト・UI テストを実行し、ビルド成果物とスクリーンショットを保存します。
-タグを付けると `release.yml` が下書きの Release を作ります。
+
+#### リリース（BRAT への配信）
+
+`main` に入った `manifest.json` の `version` が未公開なら、`release.yml` が同名のタグと Release を作って公開します。タグを手で付ける必要はありません。
+BRAT は公開済みの Release のバージョンを見て更新するので、変更を配信するときは PR でバージョンを上げます。上げなければ配信されません。
+
+```bash
+npm version patch --no-git-tag-version
+```
+
+`package.json`、`package-lock.json`、`manifest.json`、`versions.json` がまとめて更新されます。`1.1.0-beta.1` のような版はプレリリースとして公開されます。
 
 ### ソースの構成
 

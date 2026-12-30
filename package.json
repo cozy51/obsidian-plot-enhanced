@@ -1,6 +1,6 @@
 {
   "name": "obsidian-plot-enhanced",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "GUIで数値データや数式を2Dグラフ化するObsidianプラグイン (Plotly.js / math.js / MathLive)",
   "main": "main.js",
   "scripts": {
