@@ -293,11 +293,14 @@
 .pe-editor-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
+  /* テーマが box-shadow で描くボタンの枠線が、スクロール領域の端で切れないための余白 */
+  padding: 4px;
   overflow-y: auto;
 }
 .pe-nav-btn {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
   justify-content: flex-start;
@@ -333,7 +336,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 6px;
+  /* 上と同じく、左端・上下端のボタンの枠線が切れないための余白 */
+  padding: 4px 6px 4px 4px;
 }
 .pe-editor-preview {
   min-width: 0;

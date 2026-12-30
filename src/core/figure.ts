@@ -257,6 +257,17 @@ const DASHES = ["solid", "dot", "dash", "longdash", "dashdot", "longdashdot"];
 /**
  * 図の構築。
  */
+/**
+ * データラベルを背景色で縁取り、グリッド線と重なっても読めるようにする書式。
+ * 候補のうち最初の透明でない色を使う（背景色が分からなければ縁取りしない）。
+ */
+function textHalo(backgrounds: (string | undefined)[]): { shadow: string } | undefined {
+  const bg = backgrounds.find((c) => c && c !== "transparent" && c !== "rgba(0,0,0,0)");
+  if (!bg) return undefined;
+  const offsets = [[2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [1.5, -1.5], [-1.5, 1.5], [-1.5, -1.5]];
+  return { shadow: offsets.map(([x, y]) => `${x}px ${y}px 1px ${bg}`).join(", ") };
+}
+
 export function buildFigure(spec: PlotSpec, ctx: FigureContext = {}): Figure {
   const theme = ctx.theme ?? DEFAULT_THEME;
   const warnings: string[] = [];
@@ -269,6 +280,7 @@ export function buildFigure(spec: PlotSpec, ctx: FigureContext = {}): Figure {
   const fontSize = layoutSpec.fontSize ?? 13;
   const fontColor = layoutSpec.fontColor ?? theme.text;
   const showGrid = layoutSpec.grid ?? true;
+  const labelHalo = textHalo([layoutSpec.plotBackground, theme.plotBackground, layoutSpec.background, theme.background, theme.hoverBackground]);
   const border = layoutSpec.border ?? false;
   const table = ctx.table ?? null;
   const missing = spec.data?.missing ?? "gap";
@@ -608,6 +620,7 @@ export function buildFigure(spec: PlotSpec, ctx: FigureContext = {}): Figure {
             decreasing: { marker: { color: "#C0392B" } },
             totals: { marker: { color } },
             textposition: "outside",
+            outsidetextfont: s.dataLabels ? labelHalo : undefined,
             text: s.dataLabels ? values.map((v) => (v === null ? "" : fmt(v))) : undefined,
             yaxis,
           });
@@ -625,7 +638,7 @@ export function buildFigure(spec: PlotSpec, ctx: FigureContext = {}): Figure {
             cum += it.v;
             return (cum / total) * 100;
           });
-          data.push({ ...common, type: "bar", x: items.map((it) => it.label), y: items.map((it) => it.v), marker: { color }, text: s.dataLabels ? items.map((it) => fmt(it.v)) : undefined });
+          data.push({ ...common, type: "bar", x: items.map((it) => it.label), y: items.map((it) => it.v), marker: { color }, text: s.dataLabels ? items.map((it) => fmt(it.v)) : undefined, outsidetextfont: s.dataLabels ? labelHalo : undefined });
           data.push({
             type: "scatter",
             mode: "lines+markers",
@@ -656,6 +669,7 @@ export function buildFigure(spec: PlotSpec, ctx: FigureContext = {}): Figure {
             marker: { size: s.marker?.size ?? 5, color, symbol: s.marker?.symbol ?? "circle" },
             mode: s.dataLabels ? "lines+markers+text" : "lines+markers",
             text: s.dataLabels ? [...values, values[0]].map((v) => (v === null ? "" : fmt(v))) : undefined,
+            textfont: s.dataLabels ? labelHalo : undefined,
           });
           break;
         }
@@ -742,6 +756,7 @@ export function buildFigure(spec: PlotSpec, ctx: FigureContext = {}): Figure {
             if (s.dataLabels) {
               tr.text = ys.map((v) => (v === null ? "" : fmt(v)));
               tr.textposition = spec.type === "stackedColumn" || spec.type === "percentColumn" ? "inside" : "outside";
+              tr.outsidetextfont = labelHalo;
             }
           } else {
             tr.type = "scatter";
@@ -772,6 +787,7 @@ export function buildFigure(spec: PlotSpec, ctx: FigureContext = {}): Figure {
             if (s.dataLabels) {
               tr.text = ys.map((v) => (v === null ? "" : fmt(v)));
               tr.textposition = "top center";
+              tr.textfont = labelHalo;
             }
             if (type === "bubble") {
               const maxSize = Math.max(1e-12, ...sizes.filter(isNum).map(Math.abs));

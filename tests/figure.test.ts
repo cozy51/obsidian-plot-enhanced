@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFigure, buildAxis, DEFAULT_THEME, decimateMinMax, effectiveSeriesType } from "../src/core/figure";
+import { buildFigure, buildAxis, DEFAULT_THEME, decimateMinMax, effectiveSeriesType, type ThemeColors } from "../src/core/figure";
 import { SAMPLES } from "../src/core/samples";
 import { CHART_TYPES } from "../src/core/chartTypes";
 import { parseSpec, serializeSpec } from "../src/core/spec";
@@ -211,5 +211,22 @@ describe("大量データの描画性能", () => {
     const t0 = performance.now();
     buildFigure({ version: 1, type: "function", series: [{ expression: "y = sin(x)*exp(-x/10)", samples: 100000 }] });
     expect(performance.now() - t0).toBeLessThan(3000);
+  });
+});
+
+describe("データラベルの縁取り", () => {
+  const theme: ThemeColors = { ...DEFAULT_THEME, hoverBackground: "rgb(1,2,3)" };
+  const spec = SAMPLES.column;
+  const shadow = (sp: PlotSpec, th = theme) => (buildFigure(sp, { theme: th }).data[0].outsidetextfont as { shadow: string } | undefined)?.shadow;
+  it("透明な背景ではノートの背景色で縁取る", () => {
+    expect(shadow(spec)).toContain("rgb(1,2,3)");
+  });
+  it("指定したプロット領域の背景色を優先する", () => {
+    const s = shadow({ ...spec, layout: { ...spec.layout, background: "#aaaaaa", plotBackground: "#bbbbbb" } });
+    expect(s).toContain("#bbbbbb");
+    expect(s).not.toContain("#aaaaaa");
+  });
+  it("背景色が分からない場合は縁取りしない", () => {
+    expect(shadow(spec, DEFAULT_THEME)).toBeUndefined();
   });
 });
